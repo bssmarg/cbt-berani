@@ -22,9 +22,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Generate Gradle Wrapper & Build APK
         run: |
           gradle wrapper --gradle-version 8.5
@@ -37,10 +34,11 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass 202602 -keypass 202602 \
             -dname "CN=SMA IT Rijalul God, OU=CBT, O=RijalulGod, L=Indonesia, C=ID"
-          $ANDROID_HOME/build-tools/34.0.0/zipalign -v -p 4 \
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 \
             app/build/outputs/apk/release/app-release-unsigned.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+          "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks release.keystore --ks-pass pass:202602 --key-pass pass:202602 \
             --out CBT-SMA-IT-RijalulGod.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
