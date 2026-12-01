@@ -1,0 +1,54 @@
+name: Build & Publish APK SMA IT Rijalul God
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Kode
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Generate Gradle Wrapper & Build APK
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Sign & Align Release APK
+        run: |
+          keytool -genkey -v -keystore release.keystore -alias ujianguard \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass 202602 -keypass 202602 \
+            -dname "CN=SMA IT Rijalul God, OU=CBT, O=RijalulGod, L=Indonesia, C=ID"
+          $ANDROID_HOME/build-tools/34.0.0/zipalign -v -p 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+            --ks release.keystore --ks-pass pass:202602 --key-pass pass:202602 \
+            --out CBT-SMA-IT-RijalulGod.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Publish ke GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: CBT SMA IT Rijalul God (v1.0.0)
+          files: CBT-SMA-IT-RijalulGod.apk
+          make_latest: true
