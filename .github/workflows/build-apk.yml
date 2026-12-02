@@ -22,6 +22,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Generate App Icon dari logo.png
+        run: |
+          if [ -f "logo.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            for dir_size in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+              DIR="${dir_size%%:*}"
+              SIZE="${dir_size##*:}"
+              mkdir -p "app/src/main/res/mipmap-$DIR"
+              convert logo.png -resize "${SIZE}x${SIZE}" -background none -gravity center -extent "${SIZE}x${SIZE}" "app/src/main/res/mipmap-$DIR/ic_launcher.png"
+            done
+          fi
+
       - name: Generate Gradle Wrapper & Build APK
         run: |
           gradle wrapper --gradle-version 8.5
@@ -42,6 +54,12 @@ jobs:
             --ks release.keystore --ks-pass pass:202602 --key-pass pass:202602 \
             --out CBT-SMA-IT-RijalulGod.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Upload APK ke Artifacts Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: CBT-SMA-IT-RijalulGod
+          path: CBT-SMA-IT-RijalulGod.apk
 
       - name: Publish ke GitHub Releases
         uses: softprops/action-gh-release@v2
