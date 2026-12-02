@@ -22,17 +22,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Generate App Icon dari logo.png
+      - name: Generate App Icon dari Logo Web Sekolah
         run: |
-          if [ -f "logo.png" ]; then
-            sudo apt-get update && sudo apt-get install -y imagemagick
-            for dir_size in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-              DIR="${dir_size%%:*}"
-              SIZE="${dir_size##*:}"
-              mkdir -p "app/src/main/res/mipmap-$DIR"
-              convert logo.png -resize "${SIZE}x${SIZE}" -background none -gravity center -extent "${SIZE}x${SIZE}" "app/src/main/res/mipmap-$DIR/ic_launcher.png"
-            done
-          fi
+          curl -fsSL "https://pemberani-cbt.vercel.app/logo.png" -o logo.png
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          CMD=$(command -v magick || command -v convert)
+          for dir_size in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            DIR="${dir_size%%:*}"
+            SIZE="${dir_size##*:}"
+            mkdir -p "app/src/main/res/mipmap-$DIR"
+            $CMD logo.png -resize "${SIZE}x${SIZE}" -background none -gravity center -extent "${SIZE}x${SIZE}" "app/src/main/res/mipmap-$DIR/ic_launcher.png"
+          done
 
       - name: Generate Gradle Wrapper & Build APK
         run: |
